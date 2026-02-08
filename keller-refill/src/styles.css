@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --keller-bg: #0f172a;
+  --keller-surface: #1e293b;
+  --keller-primary: #38bdf8;
+  --keller-primary-hover: #7dd3fc;
+  --keller-success: #22c55e;
+  --keller-text: #f8fafc;
+  --keller-muted: #94a3b8;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--keller-bg);
+  color: var(--keller-text);
+  min-height: 100dvh;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* Touch-friendly tap targets */
+@media (hover: none) {
+  button, [role="button"], a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
