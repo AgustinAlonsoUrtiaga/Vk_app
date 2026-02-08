@@ -1,106 +1,130 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/keller_repository.dart';
 import '../models/keller_item.dart';
 
-/// Store en memoria para la app (mock). Luego se reemplazará por Supabase.
+/// Store conectado a Supabase vía [KellerRepository].
+/// [kellerItems] desde tabla keller_items; [refillNow] desde la vista refill_now.
 class KellerStore extends ChangeNotifier {
-  KellerStore() {
-    _loadMocks();
+  KellerStore(this._repo) {
+    _load();
   }
 
+  final KellerRepository _repo;
   final List<KellerItem> _items = [];
+  final List<KellerItem> _refillNowItems = [];
+
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
 
   List<KellerItem> get kellerItems => List.unmodifiable(_items);
 
-  /// Ítems listos para rellenar (soldCount >= qtyKeller).
-  List<KellerItem> get refillNow =>
-      _items.where((e) => e.isRefillReady).toList();
+  /// Ítems listos para rellenar: se cargan desde la vista refill_now (no derivado).
+  List<KellerItem> get refillNow => List.unmodifiable(_refillNowItems);
 
   int get totalItems => _items.length;
-  int get refillReadyCount => _items.where((e) => e.isRefillReady).length;
+  int get refillReadyCount => _refillNowItems.length;
   int get itemsWithSales => _items.where((e) => e.soldCount > 0).length;
 
-  void _loadMocks() {
-    _items.clear();
-    final now = DateTime.now();
-    _items.addAll([
-      KellerItem(
-        ean: '4001686313521',
-        name: 'Leche entera 1L',
-        qtyKeller: 6,
-        soldCount: 6,
-        createdAt: now.subtract(const Duration(days: 2)),
-      ),
-      KellerItem(
-        ean: '7610848061234',
-        name: 'Yogur natural 500g',
-        qtyKeller: 4,
-        soldCount: 3,
-        createdAt: now.subtract(const Duration(days: 1)),
-      ),
-      KellerItem(
-        ean: '3017620422003',
-        name: 'Agua mineral 1.5L',
-        qtyKeller: 12,
-        soldCount: 12,
-        createdAt: now.subtract(const Duration(days: 3)),
-      ),
-      KellerItem(
-        ean: '8710448140123',
-        name: 'Café molido 250g',
-        qtyKeller: 2,
-        soldCount: 0,
-        createdAt: now,
-      ),
-      KellerItem(
-        ean: '5900512345678',
-        name: 'Mermelada fresa 340g',
-        qtyKeller: 5,
-        soldCount: 5,
-        createdAt: now.subtract(const Duration(days: 1)),
-      ),
-    ]);
-  }
-
-  /// Refresca mocks (reemplaza con datos iniciales).
-  void refreshMocks() {
-    _loadMocks();
+  Future<void> _load() async {
+    _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
-  }
-
-  void addItem(KellerItem item) {
-    final i = _items.indexWhere((e) => e.ean == item.ean);
-    if (i >= 0) {
-      _items[i] = item.copyWith(soldCount: 0, createdAt: DateTime.now());
-    } else {
-      _items.add(item);
+    try {
+      final results = await Future.wait([
+        _repo.fetchKellerItems(),
+        _repo.fetchRefillNow(),
+      ]);
+      final items = results[0] as List<KellerItem>;
+      final refill = results[1] as List<KellerItem>;
+      _items
+        ..clear()
+        ..addAll(items);
+      _refillNowItems
+        ..clear()
+        ..addAll(refill);
+      _errorMessage = null;
+      debugPrint('KellerStore: ${items.length} items from keller_items, ${refill.length} from refill_now');
+    } catch (e, st) {
+      debugPrint('KellerStore._load: $e $st');
+      _errorMessage = _friendlyError(e);
     }
+    _isLoading = false;
     notifyListeners();
   }
 
-  void removeItem(String ean) {
-    _items.removeWhere((e) => e.ean == ean);
-    notifyListeners();
+  static String _friendlyError(Object e) {
+    final s = e.toString().toLowerCase();
+    if (s.contains('network') || s.contains('socket')) {
+      return 'Error de red. Revisá la conexión.';
+    }
+    if (s.contains('jwt') || s.contains('auth')) {
+      return 'Error de autenticación.';
+    }
+    if (s.contains('row level security') || s.contains('rls')) {
+      return 'Sin permiso (RLS). Revisá políticas en Supabase.';
+    }
+    return 'Error al cargar. Reintentá.';
   }
 
-  void incrementSale(String ean) {
-    final i = _items.indexWhere((e) => e.ean == ean);
-    if (i >= 0) {
-      _items[i] = _items[i].copyWith(soldCount: _items[i].soldCount + 1);
+  /// Refresca desde Supabase.
+  Future<void> refresh() async => _load();
+
+  Future<void> addItem(KellerItem item) async {
+    try {
+      await _repo.upsertKellerItem(item);
+      await _load();
+    } catch (e, st) {
+      debugPrint('KellerStore.addItem: $e $st');
+      _errorMessage = _friendlyError(e);
       notifyListeners();
+      rethrow;
     }
   }
 
-  /// Filtra por query (nombre o EAN).
-  List<KellerItem> filteredKellerItems(String query, {bool onlyRefillReady = false}) {
+  /// Elimina el ítem en Supabase (DELETE definitivo) y lo quita de la lista.
+  /// Primero lo saca de la UI (optimista), luego borra en la base.
+  Future<void> removeItem(String ean) async {
+    _items.removeWhere((e) => e.ean == ean);
+    _refillNowItems.removeWhere((e) => e.ean == ean);
+    notifyListeners();
+    try {
+      await _repo.deleteKellerItem(ean);
+    } catch (e, st) {
+      debugPrint('KellerStore.removeItem: $e $st');
+      await _load();
+      _errorMessage = _friendlyError(e);
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> incrementSale(String ean) async {
+    try {
+      await _repo.incrementSale(ean);
+      await _load();
+    } catch (e, st) {
+      debugPrint('KellerStore.incrementSale: $e $st');
+      _errorMessage = _friendlyError(e);
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  List<KellerItem> filteredKellerItems(String query,
+      {bool onlyRefillReady = false}) {
     var list = _items;
     if (onlyRefillReady) {
       list = list.where((e) => e.isRefillReady).toList();
     }
     if (query.trim().isEmpty) return list;
     final q = query.trim().toLowerCase();
-    return list.where((e) {
-      return e.name.toLowerCase().contains(q) || e.ean.contains(q);
-    }).toList();
+    return list
+        .where((e) =>
+            e.name.toLowerCase().contains(q) || e.ean.contains(q))
+        .toList();
   }
 }

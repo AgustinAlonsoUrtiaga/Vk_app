@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Estado vacío reutilizable: icono grande + mensaje.
+/// Estado vacío minimal: icono lineal + mensaje, sin ilustraciones.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -16,24 +16,26 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               icon,
-              size: 80,
-              color: theme.colorScheme.outline.withValues(alpha: 0.6),
+              size: 56,
+              color: colorScheme.outline.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurface,
+                color: colorScheme.onSurface,
+                letterSpacing: -0.2,
               ),
             ),
             if (submessage != null) ...[
@@ -41,8 +43,8 @@ class EmptyState extends StatelessWidget {
               Text(
                 submessage!,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.outline,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.outline,
                 ),
               ),
             ],

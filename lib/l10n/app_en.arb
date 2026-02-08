@@ -1,0 +1,67 @@
+{
+  "appTitle": "Keller Refill",
+  "appSubtitle": "Internal operation",
+  "refillNow": "Refill now",
+  "kellerManage": "Keller (Manage)",
+  "refresh": "Refresh",
+  "refreshTooltip": "Refresh data",
+  "languageEs": "ES",
+  "languageDe": "DE",
+  "languageEn": "EN",
+  "confirmRefillTitle": "Confirm refill",
+  "confirmRefillMessage": "Mark \"{name}\" as refilled? It will be removed from the Keller list.",
+  "@confirmRefillMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "yesRefill": "Yes, refilled",
+  "cancel": "Cancel",
+  "markedAsRefilled": "Marked as refilled",
+  "noProductsToRefill": "No products to refill",
+  "noProductsToRefillSub": "When items with sales ≥ Keller exist, they will appear here.",
+  "readyToRefill": "READY TO REFILL",
+  "buttonRefilled": "✅ Refilled",
+  "vendidosKeller": "Sold {sold} / Keller {qty}",
+  "@vendidosKeller": {
+    "placeholders": {
+      "sold": {"type": "int"},
+      "qty": {"type": "int"}
+    }
+  },
+  "statTotal": "Total",
+  "statRefillReady": "Refill ready",
+  "statWithSales": "With sales",
+  "addToKeller": "Add to Keller",
+  "eanLabel": "EAN (8–14 digits)",
+  "eanHint": "e.g. 4001686313521",
+  "eanError": "EAN must have 8 to 14 digits",
+  "nameLabel": "Name",
+  "nameHint": "Product name",
+  "nameError": "Enter name",
+  "qtyKellerLabel": "Quantity in Keller:",
+  "addButton": "Add",
+  "searchHint": "Search by name or EAN",
+  "filterOnlyReady": "Only ready",
+  "productsInKeller": "Products in Keller (active)",
+  "noProducts": "No products",
+  "noProductsSub": "Add products with the form above.",
+  "deleteProduct": "Delete product",
+  "deleteProductMessage": "Remove \"{name}\" from Keller?",
+  "@deleteProductMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "delete": "Delete",
+  "productAdded": "Product added to Keller",
+  "productDeleted": "Product deleted",
+  "kellerLabel": "Keller:",
+  "vendidosLabel": "Sold:",
+  "addSale": "+ Sale",
+  "deleteButton": "Delete",
+  "readyBadge": "Ready",
+  "dataRefreshed": "Data updated",
+  "errorLoading": "Error loading",
+  "errorGeneric": "Something went wrong. Please try again."
+}

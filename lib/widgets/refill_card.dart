@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/keller_item.dart';
+import '../theme/app_theme.dart';
+import 'keller_badge.dart';
+import 'premium_card.dart';
 
-/// Card grande touch-friendly para un ítem en "Rellenar ahora".
+/// Card premium para un ítem en "Rellenar ahora": jerarquía clara, progress minimal, CTA sobrio.
 class RefillCard extends StatelessWidget {
   const RefillCard({
     super.key,
@@ -18,67 +22,89 @@ class RefillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              item.name,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+    final l10n = AppLocalizations.of(context)!;
+    final progress = item.qtyKeller > 0 ? item.soldCount / item.qtyKeller : 1.0;
+
+    return PremiumCard(
+      padding: EdgeInsets.zero,
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            left: BorderSide(
+              color: Color(0xFFE53935),
+              width: 4,
             ),
-            const SizedBox(height: 4),
-            Text(
-              item.ean,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFeatures: [FontFeature.tabularFigures()],
-                color: theme.colorScheme.outline,
-              ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            item.name,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
             ),
-            const SizedBox(height: 12),
-            Text(
-              'Vendidos ${item.soldCount} / Keller ${item.qtyKeller}',
-              style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.ean,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontFeatures: [FontFeature.tabularFigures()],
+              color: theme.colorScheme.outline,
             ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'LISTO PARA RELLENAR',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
-              ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.vendidosKeller(item.soldCount, item.qtyKeller),
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: isLoading ? null : onRellenado,
-              icon: isLoading
-                  ? SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: theme.colorScheme.onPrimary,
-                      ),
-                    )
-                  : const Icon(Icons.check_circle_outline, size: 22),
-              label: Text(isLoading ? '…' : '✅ Rellenado'),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                minimumSize: const Size.fromHeight(52),
-              ),
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: progress.clamp(0.0, 1.0),
+              minHeight: 6,
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFE53935)),
             ),
-          ],
+          ),
+          const SizedBox(height: 14),
+          KellerBadge(
+            label: l10n.readyToRefill,
+            variant: KellerBadgeVariant.ready,
+          ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: isLoading ? null : onRellenado,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              backgroundColor: AppTheme.viktualienGreenDark,
+            ),
+            child: isLoading
+                ? SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                  )
+                : Text(
+                    l10n.buttonRefilled.replaceAll('✅ ', '').trim(),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+          ),
+        ],
+      ),
         ),
       ),
     );

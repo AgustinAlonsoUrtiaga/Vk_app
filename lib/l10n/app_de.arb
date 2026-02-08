@@ -1,0 +1,67 @@
+{
+  "appTitle": "Keller Refill",
+  "appSubtitle": "Interner Betrieb",
+  "refillNow": "Jetzt auffüllen",
+  "kellerManage": "Keller (Verwalten)",
+  "refresh": "Aktualisieren",
+  "refreshTooltip": "Daten aktualisieren",
+  "languageEs": "ES",
+  "languageDe": "DE",
+  "languageEn": "EN",
+  "confirmRefillTitle": "Auffüllen bestätigen",
+  "confirmRefillMessage": "\"{name}\" als aufgefüllt markieren? Es wird aus der Keller-Liste entfernt.",
+  "@confirmRefillMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "yesRefill": "Ja, aufgefüllt",
+  "cancel": "Abbrechen",
+  "markedAsRefilled": "Als aufgefüllt markiert",
+  "noProductsToRefill": "Keine Produkte zum Auffüllen",
+  "noProductsToRefillSub": "Wenn Artikel mit Verkäufen ≥ Keller vorhanden sind, erscheinen sie hier.",
+  "readyToRefill": "BEREIT ZUM AUFFÜLLEN",
+  "buttonRefilled": "✅ Aufgefüllt",
+  "vendidosKeller": "Verkauft {sold} / Keller {qty}",
+  "@vendidosKeller": {
+    "placeholders": {
+      "sold": {"type": "int"},
+      "qty": {"type": "int"}
+    }
+  },
+  "statTotal": "Gesamt",
+  "statRefillReady": "Auffüllbereit",
+  "statWithSales": "Mit Verkäufen",
+  "addToKeller": "Zum Keller hinzufügen",
+  "eanLabel": "EAN (8–14 Ziffern)",
+  "eanHint": "z. B.: 4001686313521",
+  "eanError": "EAN muss 8 bis 14 Ziffern haben",
+  "nameLabel": "Name",
+  "nameHint": "Produktname",
+  "nameError": "Name eingeben",
+  "qtyKellerLabel": "Menge im Keller:",
+  "addButton": "Hinzufügen",
+  "searchHint": "Nach Name oder EAN suchen",
+  "filterOnlyReady": "Nur bereite",
+  "productsInKeller": "Produkte im Keller (aktiv)",
+  "noProducts": "Keine Produkte",
+  "noProductsSub": "Produkte mit dem Formular oben hinzufügen.",
+  "deleteProduct": "Produkt löschen",
+  "deleteProductMessage": "\"{name}\" aus dem Keller entfernen?",
+  "@deleteProductMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "delete": "Löschen",
+  "productAdded": "Produkt zum Keller hinzugefügt",
+  "productDeleted": "Produkt gelöscht",
+  "kellerLabel": "Keller:",
+  "vendidosLabel": "Verkauft:",
+  "addSale": "+ Verkauf",
+  "deleteButton": "Löschen",
+  "readyBadge": "Bereit",
+  "dataRefreshed": "Daten aktualisiert",
+  "errorLoading": "Ladefehler",
+  "errorGeneric": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+}
