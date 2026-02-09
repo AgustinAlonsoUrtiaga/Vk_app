@@ -35,6 +35,7 @@ dependencies:
   intl: any
   supabase_flutter: ^2.8.0
   flutter_dotenv: ^5.2.1
+  mobile_scanner: ^6.0.2
 
   cupertino_icons: ^1.0.8
 

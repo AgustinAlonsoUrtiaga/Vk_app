@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../widgets/keller_item_card.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/premium_card.dart';
 import '../widgets/stat_header.dart';
+import 'ean_scanner_screen.dart';
 
 /// Pantalla "Keller (Gestionar)": agregar ítems y listar activos.
 class KellerManageScreen extends StatefulWidget {
@@ -40,6 +42,17 @@ class _KellerManageScreenState extends State<KellerManageScreen> {
         _searchController.text,
         onlyRefillReady: _onlyRefillReady,
       );
+
+  Future<void> _openEanScanner() async {
+    if (!kIsWeb) return;
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const EanScannerScreen()),
+    );
+    if (result != null && mounted) {
+      _eanController.text = result;
+      setState(() {});
+    }
+  }
 
   Future<void> _submitAdd() async {
     final l10n = AppLocalizations.of(context)!;
@@ -249,6 +262,13 @@ class _KellerManageScreenState extends State<KellerManageScreen> {
                           labelText: l10n.eanLabel,
                           hintText: l10n.eanHint,
                           helperText: ' ',
+                          suffixIcon: kIsWeb
+                              ? IconButton(
+                                  onPressed: _openEanScanner,
+                                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                                  tooltip: l10n.scanEanTooltip,
+                                )
+                              : null,
                         ),
                         keyboardType: TextInputType.number,
                         maxLength: 14,

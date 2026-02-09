@@ -248,6 +248,24 @@ abstract class AppLocalizations {
   /// **'z. B.: 4001686313521'**
   String get eanHint;
 
+  /// No description provided for @scanEanTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN scannen'**
+  String get scanEanTitle;
+
+  /// No description provided for @scanEanHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Barcode in den Rahmen halten'**
+  String get scanEanHint;
+
+  /// No description provided for @scanEanTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Kamera scannen'**
+  String get scanEanTooltip;
+
   /// No description provided for @eanError.
   ///
   /// In de, this message translates to:

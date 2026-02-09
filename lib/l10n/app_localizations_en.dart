@@ -89,6 +89,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eanHint => 'e.g. 4001686313521';
 
   @override
+  String get scanEanTitle => 'Scan EAN';
+
+  @override
+  String get scanEanHint => 'Hold barcode within frame';
+
+  @override
+  String get scanEanTooltip => 'Scan with camera';
+
+  @override
   String get eanError => 'EAN must have 8 to 14 digits';
 
   @override
